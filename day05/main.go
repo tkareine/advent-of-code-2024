@@ -32,9 +32,13 @@ func main() {
 	}
 
 	duration := support.MeasureTime()
-	correctOrder, _ := instructions.PartitionUpdatesByCorrectOrder()
+	correctOrder, incorrectOrder := instructions.PartitionUpdatesByCorrectOrder()
 	sum := sumMiddlePageNumbers(correctOrder)
-	fmt.Printf("Part 1: sum middle page numbers:\t%d\t(duration %v)\n", sum, duration())
+	fmt.Printf("Part 1: sum middle page numbers of correctly ordered page updates:\t%d\t(duration %v)\n", sum, duration())
+
+	duration = support.MeasureTime()
+	sum = sumMiddlePageNumbers(instructions.FollowingPages.CorrectPartitionUpdates(incorrectOrder))
+	fmt.Printf("Part 2: sum middle page numbers of corrected page updates:\t\t%d\t(duration %v)\n", sum, duration())
 }
 
 func sumMiddlePageNumbers(pageUpdates []pageinstructions.PageUpdates) uint32 {

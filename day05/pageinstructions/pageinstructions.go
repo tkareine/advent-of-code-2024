@@ -8,8 +8,8 @@ import (
 )
 
 type PageInstructions struct {
-	followingPages FollowingPages
-	pageUpdates    []PageUpdates
+	FollowingPages FollowingPages
+	PageUpdates    []PageUpdates
 }
 
 func ParsePageInstructions(reader io.Reader) (*PageInstructions, error) {
@@ -75,14 +75,14 @@ func ParsePageInstructions(reader io.Reader) (*PageInstructions, error) {
 		return nil, fmt.Errorf("empty page updates")
 	}
 
-	return &PageInstructions{followingPages: followingPages, pageUpdates: allPageUpdates}, nil
+	return &PageInstructions{FollowingPages: followingPages, PageUpdates: allPageUpdates}, nil
 }
 
 func (i *PageInstructions) PartitionUpdatesByCorrectOrder() ([]PageUpdates, []PageUpdates) {
 	correctOrder := make([]PageUpdates, 0)
 	incorrectOrder := make([]PageUpdates, 0)
-	for _, pageUpdates := range i.pageUpdates {
-		if pageUpdates.isInOrder(i.followingPages) {
+	for _, pageUpdates := range i.PageUpdates {
+		if pageUpdates.isInOrder(i.FollowingPages) {
 			correctOrder = append(correctOrder, pageUpdates)
 		} else {
 			incorrectOrder = append(incorrectOrder, pageUpdates)

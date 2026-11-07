@@ -15,8 +15,8 @@ func TestPageInstructions_PartitionUpdatesByCorrectOrder(t *testing.T) {
 		{
 			name: "empty",
 			pageInstructions: PageInstructions{
-				followingPages: FollowingPages{},
-				pageUpdates:    []PageUpdates{},
+				FollowingPages: FollowingPages{},
+				PageUpdates:    []PageUpdates{},
 			},
 			expectedCorrectOrder:   []PageUpdates{},
 			expectedIncorrectOrder: []PageUpdates{},
@@ -24,7 +24,7 @@ func TestPageInstructions_PartitionUpdatesByCorrectOrder(t *testing.T) {
 		{
 			name: "non-empty",
 			pageInstructions: PageInstructions{
-				followingPages: FollowingPages{
+				FollowingPages: FollowingPages{
 					47: {53, 13, 61, 29},
 					75: {29, 53, 47, 61},
 					29: {13},
@@ -32,7 +32,7 @@ func TestPageInstructions_PartitionUpdatesByCorrectOrder(t *testing.T) {
 					53: {29, 13},
 					97: {13, 61, 47, 29, 53, 75},
 				},
-				pageUpdates: []PageUpdates{
+				PageUpdates: []PageUpdates{
 					{75, 47, 61, 53, 29},
 					{75, 97, 47, 61, 53},
 				},
