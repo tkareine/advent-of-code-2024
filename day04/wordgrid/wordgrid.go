@@ -6,8 +6,11 @@ import (
 	"io"
 	"log"
 	"strings"
+	"sync/atomic"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/tkareine/advent-of-code-2024/support"
 )
 
 type WordGrid struct {
@@ -75,24 +78,21 @@ func (grid *WordGrid) CountWords(word Word, maxParallelism int) int {
 		WordDirectionTopRightDownLeft,
 	}
 
-	counts := make(chan int, len(wds))
-	semaphore := make(chan byte, maxParallelism)
+	var countSum atomic.Uint32
+	workQueue := make(chan WordDirection, len(wds))
 
 	for _, direction := range wds {
-		semaphore <- 1
-		log.Printf("Start count for direction %v", direction)
-		go func() {
-			counts <- grid.CountWordsInDirection(word, direction)
-			log.Printf("Complete count for direction %v", direction)
-			<-semaphore
-		}()
+		workQueue <- direction
 	}
 
-	var sum int
-	for range len(wds) {
-		sum += <-counts
-	}
-	return sum
+	close(workQueue)
+
+	support.Parallelize(maxParallelism, workQueue, func(workId uint, direction WordDirection) {
+		count := grid.CountWordsInDirection(word, direction)
+		countSum.Add(uint32(count))
+	})
+
+	return int(countSum.Load())
 }
 
 func (grid *WordGrid) CountWordsInDirection(word Word, direction WordDirection) int {
