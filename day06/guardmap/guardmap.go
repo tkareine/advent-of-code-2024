@@ -5,7 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
+
+	"github.com/tkareine/advent-of-code-2024/support"
 )
 
 type position struct {
@@ -38,9 +43,25 @@ func (tiles mapTiles) tileAt(p point) tile {
 	return row[p.x]
 }
 
+func (tiles mapTiles) withReplacedTile(p point, t tile) mapTiles {
+	newTiles := make(mapTiles, len(tiles))
+	for rowIdx, row := range tiles {
+		if p.y == rowIdx {
+			row = slices.Clone(row)
+			row[p.x] = t
+		}
+		newTiles[rowIdx] = row
+	}
+	return newTiles
+}
+
 type GuardMap struct {
 	tiles         mapTiles
 	guardPosition position
+}
+
+func (gm *GuardMap) NumTiles() int {
+	return len(gm.tiles) * len(gm.tiles[0])
 }
 
 func ParseMap(reader io.Reader) (*GuardMap, error) {
@@ -111,21 +132,85 @@ func parseMapElement(ch int32) (tile, direction) {
 }
 
 func (gm *GuardMap) NumDistinctGuardVisitedPoints() int {
-	visits := make(map[point]bool)
+	visitedTiles := make(map[point]bool)
 
 	pos := gm.guardPosition
-	visits[pos.point] = true
+	visitedTiles[pos.point] = true
 
 	for {
 		nextPos := pos.nextGuardPosition(gm.tiles)
+
 		if nextPos == nil {
 			break
 		}
+
 		if nextPos.point != pos.point {
-			visits[nextPos.point] = true
+			visitedTiles[nextPos.point] = true
 		}
+
 		pos = *nextPos
 	}
 
-	return len(visits)
+	return len(visitedTiles)
+}
+
+func (gm *GuardMap) DoesGuardLoop() bool {
+	visitedTiles := make(map[position]bool)
+
+	pos := gm.guardPosition
+	visitedTiles[gm.guardPosition] = true
+
+	for {
+		nextPos := pos.nextGuardPosition(gm.tiles)
+
+		if nextPos == nil {
+			break
+		}
+
+		if _, ok := visitedTiles[*nextPos]; ok {
+			return true
+		}
+
+		visitedTiles[*nextPos] = true
+
+		pos = *nextPos
+	}
+
+	return false
+}
+
+func (gm *GuardMap) NumObstructionsToLoopGuard(maxParallelism int) int {
+	var result atomic.Uint32
+	workQueue := make(chan point, maxParallelism)
+	var wg sync.WaitGroup
+
+	worker := func(workId uint, p point) {
+		newGm := GuardMap{
+			tiles:         gm.tiles.withReplacedTile(p, tileObstacle),
+			guardPosition: gm.guardPosition,
+		}
+		if newGm.DoesGuardLoop() {
+			result.Add(1)
+		}
+	}
+
+	wg.Go(func() {
+		support.Parallelize(maxParallelism, workQueue, worker)
+	})
+
+	wg.Go(func() {
+		for rowIdx, row := range gm.tiles {
+			for colIdx, _ := range row {
+				p := point{x: colIdx, y: rowIdx}
+				if p != gm.guardPosition.point && gm.tiles.tileAt(p) == tileEmpty {
+					workQueue <- point{x: colIdx, y: rowIdx}
+				}
+			}
+		}
+		close(workQueue)
+	})
+
+	wg.Wait()
+
+	return int(result.Load())
 }

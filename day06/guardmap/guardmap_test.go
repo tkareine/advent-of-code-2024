@@ -6,6 +6,19 @@ import (
 	"testing"
 )
 
+const exampleGuardMap = `
+....#.....
+.........#
+..........
+..#.......
+.......#..
+..........
+.#..^.....
+........#.
+#.........
+......#...
+`
+
 func TestParseMap(t *testing.T) {
 	t.Run("6x4", func(t *testing.T) {
 		actual, err := ParseMap(strings.NewReader(`
@@ -69,18 +82,7 @@ func TestParseMap(t *testing.T) {
 }
 
 func TestGuardMap_NumDistinctGuardVisitedPoints(t *testing.T) {
-	guardMap, err := ParseMap(strings.NewReader(`
-....#.....
-.........#
-..........
-..#.......
-.......#..
-..........
-.#..^.....
-........#.
-#.........
-......#...
-`))
+	guardMap, err := ParseMap(strings.NewReader(exampleGuardMap))
 
 	if err != nil {
 		t.Errorf("ParseMap() err = %v", err)
@@ -89,6 +91,20 @@ func TestGuardMap_NumDistinctGuardVisitedPoints(t *testing.T) {
 
 	if numVisitedPoints := guardMap.NumDistinctGuardVisitedPoints(); numVisitedPoints != 41 {
 		t.Errorf("NumDistinctGuardVisitedPoints() = %d, expecting 41", numVisitedPoints)
+		return
+	}
+}
+
+func TestGuardMap_NumObstructionsToLoopGuard(t *testing.T) {
+	guardMap, err := ParseMap(strings.NewReader(exampleGuardMap))
+
+	if err != nil {
+		t.Errorf("ParseMap() err = %v", err)
+		return
+	}
+
+	if numLoopObstructions := guardMap.NumObstructionsToLoopGuard(1); numLoopObstructions != 6 {
+		t.Errorf("NumObstructionsToLoopGuard() = %d, expecting 6", numLoopObstructions)
 		return
 	}
 }
