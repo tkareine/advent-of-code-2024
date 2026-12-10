@@ -1,4 +1,4 @@
-go 1.27.4
+go 1.27.5
 
 use (
 	./day01
@@ -7,5 +7,6 @@ use (
 	./day04
 	./day05
 	./day06
+	./day07
 	./support
 )
