@@ -32,21 +32,16 @@ func TestParseMap(t *testing.T) {
 			return
 		}
 
-		if actual.guardPosition.point != (point{x: 3, y: 2}) {
-			t.Errorf("ParseMap() actual.guardPosition.point = %v", actual.guardPosition.point)
+		if actual.guardPosition != (position{point: point{x: 3, y: 2}, direction: directionUp}) {
+			t.Errorf("ParseMap() actual.guardPosition = %v", actual.guardPosition)
 			return
 		}
 
-		if actual.guardPosition.direction != directionUp {
-			t.Errorf("ParseMap() actual.guardPosition.direction = %v", actual.guardPosition.direction)
-			return
-		}
-
-		if reflect.DeepEqual(actual.tiles, mapTiles{
-			{1, 1, 1, 1, 2, 1, 1},
-			{1, 1, 1, 1, 1, 1, 1},
-			{1, 1, 1, 1, 1, 1, 2},
-			{1, 2, 1, 1, 1, 1, 1},
+		if !reflect.DeepEqual(actual.tiles, mapTiles{
+			{1, 1, 1, 2, 1, 1},
+			{1, 1, 1, 1, 1, 1},
+			{1, 1, 1, 1, 1, 2},
+			{1, 2, 1, 1, 1, 1},
 		}) {
 			t.Errorf("ParseMap() actual.tiles = %v", actual.tiles)
 			return
