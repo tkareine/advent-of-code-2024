@@ -10,7 +10,7 @@ func TestEquation_HasSolution(t *testing.T) {
 		expected bool
 	}{
 		{
-			name:     "1 operand, solvable",
+			name:     "1 operand, solvable trivially",
 			result:   191,
 			operands: []uint64{191},
 			expected: true,
@@ -28,9 +28,21 @@ func TestEquation_HasSolution(t *testing.T) {
 			expected: false,
 		},
 		{
-			name:     "2 operands, solvable",
-			result:   190,
-			operands: []uint64{10, 19},
+			name:     "2 operands, solvable (add)",
+			result:   11,
+			operands: []uint64{5, 6},
+			expected: true,
+		},
+		{
+			name:     "2 operands, solvable (multiply)",
+			result:   25,
+			operands: []uint64{5, 5},
+			expected: true,
+		},
+		{
+			name:     "2 operands, solvable (concatenate)",
+			result:   156,
+			operands: []uint64{15, 6},
 			expected: true,
 		},
 		{
@@ -46,13 +58,14 @@ func TestEquation_HasSolution(t *testing.T) {
 			expected: false,
 		},
 	}
+	operators := []Operator{OperatorAdd, OperatorMultiply, OperatorConcatenate}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			equation := Equation{
 				Result:   tt.result,
 				Operands: tt.operands,
 			}
-			if actual := equation.HasSolution(); actual != tt.expected {
+			if actual := equation.HasSolution(operators); actual != tt.expected {
 				t.Errorf("HasSolution() = %v, expected = %v", actual, tt.expected)
 			}
 		})

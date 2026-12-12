@@ -42,13 +42,13 @@ func Parse(reader io.Reader) (Calibrations, error) {
 	return Calibrations{Equations: equations}, nil
 }
 
-func (calibrations Calibrations) SumSolvableEquations(maxParallelism int) uint64 {
+func (calibrations Calibrations) SumSolvableEquations(maxParallelism int, operators []Operator) uint64 {
 	var sum atomic.Uint64
 	workQueue := make(chan Equation, maxParallelism)
 	var wg sync.WaitGroup
 
 	worker := func(workId uint, equation Equation) {
-		if equation.HasSolution() {
+		if equation.HasSolution(operators) {
 			sum.Add(equation.Result)
 		}
 	}

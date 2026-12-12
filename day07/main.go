@@ -36,6 +36,10 @@ func main() {
 	log.Printf("Max parallelism: %d", maxParallelism)
 
 	duration := support.MeasureTime()
-	sumSolvableEquations := calibrations.SumSolvableEquations(maxParallelism)
-	fmt.Printf("Part 1: sum solvable equations:\t%d\t(duration %v)\n", sumSolvableEquations, duration())
+	sumSolvableEquations := calibrations.SumSolvableEquations(maxParallelism, []calibration.Operator{calibration.OperatorAdd, calibration.OperatorMultiply})
+	fmt.Printf("Part 1: sum solvable equations (2 operators):\t%d\t(duration %v)\n", sumSolvableEquations, duration())
+
+	duration = support.MeasureTime()
+	sumSolvableEquations = calibrations.SumSolvableEquations(maxParallelism, []calibration.Operator{calibration.OperatorAdd, calibration.OperatorMultiply, calibration.OperatorConcatenate})
+	fmt.Printf("Part 2: sum solvable equations (3 operators):\t%d\t(duration %v)\n", sumSolvableEquations, duration())
 }

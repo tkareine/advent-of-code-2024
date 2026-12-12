@@ -41,7 +41,7 @@ func parseEquation(line string) (Equation, error) {
 	return Equation{Result: result, Operands: operands}, nil
 }
 
-func (equation Equation) HasSolution() bool {
+func (equation Equation) HasSolution(operators []Operator) bool {
 	numOperands := len(equation.Operands)
 
 	if numOperands < 1 {
@@ -52,7 +52,7 @@ func (equation Equation) HasSolution() bool {
 		return equation.Result == equation.Operands[0]
 	}
 
-	for _, operatorTuple := range operatorKTuples(numOperands - 1) {
+	for _, operatorTuple := range operatorKTuples(numOperands-1, operators) {
 		result := equation.Operands[0]
 		for operatorIdx, operator := range operatorTuple {
 			result = operator.Eval(result, equation.Operands[operatorIdx+1])
